@@ -411,9 +411,9 @@ const GameEngine = {
             if (count === 1) {
                 total += numVal;
             } else if (count === 2) {
-                total += (numVal + numVal) * 2; // (눈금합) x 2
+                total += numVal * 3; // 5가 2개면 기존 합 10점에 5점이 더 추가되어 N * 3 = 15점
             } else if (count === 3) {
-                total += (numVal + numVal + numVal) * 3; // (눈금합) x 3
+                total += numVal * 5; // 5가 3개면 기존 합 15점에 10점이 더 추가되어 N * 5 = 25점
             }
         }
         return total;
