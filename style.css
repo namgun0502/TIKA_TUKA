@@ -1,5 +1,5 @@
 /* style.css */
-/* 파푸니카의 눈부신 에메랄드 바다와 럭셔리한 휴양지 야자수, 축제 밤하늘을 조화롭게 섞은 현대적 다크 글래스모피즘 테마입니다. */
+/* 파푸니카의 에메랄드 바다와 럭셔리한 휴양지, 축제 밤하늘을 조화롭게 섞은 다크 글래스모피즘 테마 */
 
 :root {
     --bg-gradient: linear-gradient(135deg, #0d1b2a 0%, #1b263b 50%, #0f1c30 100%);
@@ -7,13 +7,20 @@
     --panel-border: rgba(255, 255, 255, 0.1);
     --text-primary: #f8f9fa;
     --text-muted: #a0aec0;
-    
+
     /* 로스트아크 테마 전용 색상 */
-    --puka-emerald: #10b981;     /* 활력 있고 선명한 에메랄드 */
-    --puka-gold: #f59e0b;        /* 고급스러운 마하라카 골드 */
-    --puka-pink: #ec4899;        /* 축제 분위기의 네온 선셋 핑크 */
-    --puka-blue: #3b82f6;        /* 파푸니카 파란 바다색 */
-    
+    --puka-emerald: #10b981;
+    --puka-gold: #f59e0b;
+    --puka-pink: #ec4899;
+    --puka-blue: #3b82f6;
+    --puka-red: #f43f5e;
+
+    /* 플레이어/AI 주사위 고유 색상 */
+    --player-die-color: #60a5fa;      /* 파란색 계열 — 남건 */
+    --player-die-glow: rgba(96, 165, 250, 0.35);
+    --opponent-die-color: #fb7185;    /* 빨간색/핑크 계열 — AI */
+    --opponent-die-glow: rgba(251, 113, 133, 0.35);
+
     --shadow-premium: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
     --border-radius: 16px;
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -32,13 +39,13 @@ body {
     min-height: 100vh;
     display: flex;
     justify-content: center;
-    align-items: center;
+    align-items: flex-start;
+    padding: 20px 10px;
     color: var(--text-primary);
     overflow-x: hidden;
-    padding: 20px 10px;
 }
 
-/* 전체 컨테이너 */
+/* ── 전체 컨테이너 ── */
 .game-container {
     width: 100%;
     max-width: 960px;
@@ -51,11 +58,11 @@ body {
     box-shadow: var(--shadow-premium);
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 18px;
     transition: var(--transition-smooth);
 }
 
-/* 헤더 영역 */
+/* ── 헤더 ── */
 .game-header {
     display: flex;
     justify-content: space-between;
@@ -65,7 +72,7 @@ body {
 }
 
 .header-left .sub-title {
-    font-size: 0.7rem;
+    font-size: 0.65rem;
     font-weight: 800;
     letter-spacing: 2px;
     color: var(--puka-gold);
@@ -73,7 +80,7 @@ body {
 }
 
 .header-left h1 {
-    font-size: 1.5rem;
+    font-size: 1.4rem;
     font-weight: 800;
     background: linear-gradient(to right, #ffffff, var(--puka-gold));
     -webkit-background-clip: text;
@@ -106,7 +113,7 @@ body {
     color: var(--puka-gold);
 }
 
-/* 모드 설정 패널 */
+/* ── 모드 설정 패널 ── */
 .mode-settings-panel {
     display: flex;
     justify-content: space-between;
@@ -162,7 +169,7 @@ body {
     font-weight: 700;
 }
 
-/* 실시간 연승 / 전적 전광판 */
+/* ── 연승 전광판 ── */
 .leaderboard-status {
     display: flex;
     justify-content: space-around;
@@ -197,15 +204,15 @@ body {
 .record-badge span { color: var(--puka-gold); }
 .win-rate-badge i { color: var(--puka-blue); }
 
-/* 게임판 영역 */
+/* ── 게임판 영역 (3열 그리드: 남건 | 주사위 | AI) ── */
 .game-board-area {
     display: grid;
-    grid-template-columns: 1fr 100px 1fr;
+    grid-template-columns: 1fr 110px 1fr;
     align-items: center;
     gap: 10px;
 }
 
-/* 각 보드 섹션 */
+/* ── 각 보드 섹션 ── */
 .board-section {
     background: rgba(255, 255, 255, 0.02);
     border: 1px solid rgba(255, 255, 255, 0.05);
@@ -215,11 +222,32 @@ body {
     transition: var(--transition-smooth);
 }
 
-/* 턴 활성화 시 보드 하이라이트 */
+/* 플레이어 보드는 파란색 테두리 계열 */
+.player-section {
+    border-color: rgba(96, 165, 250, 0.1);
+}
+
+/* 상대방 보드는 빨간색 테두리 계열 */
+.opponent-section {
+    border-color: rgba(251, 113, 133, 0.1);
+}
+
+/* 턴 활성화 시 보드 강조 */
 .board-section.active-turn {
-    border-color: rgba(245, 158, 11, 0.35);
     box-shadow: 0 0 20px rgba(245, 158, 11, 0.15);
     background: rgba(245, 158, 11, 0.02);
+}
+
+.player-section.active-turn {
+    border-color: rgba(96, 165, 250, 0.5);
+    box-shadow: 0 0 20px rgba(96, 165, 250, 0.15);
+    background: rgba(96, 165, 250, 0.03);
+}
+
+.opponent-section.active-turn {
+    border-color: rgba(251, 113, 133, 0.5);
+    box-shadow: 0 0 20px rgba(251, 113, 133, 0.15);
+    background: rgba(251, 113, 133, 0.03);
 }
 
 .player-info {
@@ -228,7 +256,7 @@ body {
     justify-content: space-between;
     margin-bottom: 10px;
     font-weight: 700;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
 }
 
 .player-info .avatar {
@@ -254,41 +282,53 @@ body {
     box-shadow: 0 0 8px var(--puka-gold);
 }
 
-/* 보드 전체 (세로로 3행 나열) */
+/* ── 보드 (세로로 3행 나열) ── */
 .board {
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
 
-/* 개별 가로 행 (주사위가 좌우로 놓임) */
+/* ── 개별 가로 행 ── */
 .board-row {
     background: rgba(0, 0, 0, 0.3);
     border: 1px solid rgba(255, 255, 255, 0.05);
     border-radius: 12px;
-    padding: 6px;
+    padding: 5px;
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     cursor: not-allowed;
     transition: var(--transition-smooth);
 }
 
-/* 활성화된 가로 행 (클릭 배치 가능) */
-.board-section.active-turn .board-row.active-row {
+/* 활성화된 가로 행 */
+.player-section.active-turn .board-row.active-row {
     cursor: pointer;
-    border-color: rgba(16, 185, 129, 0.2);
-    background: rgba(16, 185, 129, 0.03);
+    border-color: rgba(96, 165, 250, 0.35);
+    background: rgba(96, 165, 250, 0.04);
 }
 
-.board-section.active-turn .board-row.active-row:hover {
-    border-color: var(--puka-emerald);
-    background: rgba(16, 185, 129, 0.08);
-    transform: translateX(2px); /* 가로 배치이므로 우측으로 살짝 이동하는 반응 제공 */
+.player-section.active-turn .board-row.active-row:hover {
+    border-color: var(--player-die-color);
+    background: rgba(96, 165, 250, 0.1);
+    transform: translateX(3px);
 }
 
-/* 개별 주사위 칸 (셀) */
+.opponent-section.active-turn .board-row.active-row {
+    cursor: pointer;
+    border-color: rgba(251, 113, 133, 0.35);
+    background: rgba(251, 113, 133, 0.04);
+}
+
+.opponent-section.active-turn .board-row.active-row:hover {
+    border-color: var(--opponent-die-color);
+    background: rgba(251, 113, 133, 0.1);
+    transform: translateX(-3px);
+}
+
+/* ── 개별 주사위 칸 (셀) ── */
 .cell {
     flex: 1;
     aspect-ratio: 1;
@@ -298,119 +338,199 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.8rem;
-    font-weight: bold;
-    color: var(--text-primary);
     transition: var(--transition-smooth);
     position: relative;
     overflow: hidden;
+    padding: 4px;
 }
 
 /* 주사위가 배치된 셀 */
 .cell.has-value {
     border-style: solid;
-    border-color: var(--panel-border);
-    box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.1);
     animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-/* 중복 시너지 숫자에 따른 테두리 색상 강조 */
-.cell.multiplier-2 {
-    border-color: var(--puka-blue);
-    box-shadow: 0 0 10px rgba(59, 130, 246, 0.2);
-}
-.cell.multiplier-3 {
-    border-color: var(--puka-pink);
-    box-shadow: 0 0 15px rgba(236, 72, 153, 0.3);
+/* 플레이어 주사위 (파란색) */
+.cell.player-die {
+    border-color: rgba(96, 165, 250, 0.4);
+    background: rgba(96, 165, 250, 0.05);
 }
 
-/* 행별(가로줄별) 점수 표시 */
+/* AI 주사위 (빨간색) */
+.cell.opponent-die {
+    border-color: rgba(251, 113, 133, 0.4);
+    background: rgba(251, 113, 133, 0.05);
+}
+
+/* 콤보 시너지 강조 */
+.cell.multiplier-2.player-die {
+    border-color: var(--player-die-color);
+    box-shadow: 0 0 10px var(--player-die-glow);
+}
+.cell.multiplier-3.player-die {
+    border-color: var(--player-die-color);
+    box-shadow: 0 0 16px var(--player-die-glow), inset 0 0 8px rgba(96, 165, 250, 0.1);
+}
+.cell.multiplier-2.opponent-die {
+    border-color: var(--opponent-die-color);
+    box-shadow: 0 0 10px var(--opponent-die-glow);
+}
+.cell.multiplier-3.opponent-die {
+    border-color: var(--opponent-die-color);
+    box-shadow: 0 0 16px var(--opponent-die-glow), inset 0 0 8px rgba(251, 113, 133, 0.1);
+}
+
+/* ── 셀 내부 주사위 눈 패턴 (3×3 도트 그리드) ── */
+.cell-dice-dots {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 2px;
+    width: 100%;
+    height: 100%;
+    padding: 3px;
+}
+
+.cell-dice-dots span {
+    border-radius: 50%;
+    background: transparent;
+    transition: var(--transition-smooth);
+}
+
+/* 플레이어(파란색) 눈 */
+.cell.player-die .cell-dice-dots span.dot {
+    background: var(--player-die-color);
+    box-shadow: 0 0 4px var(--player-die-glow);
+}
+
+/* AI(빨간색) 눈 */
+.cell.opponent-die .cell-dice-dots span.dot {
+    background: var(--opponent-die-color);
+    box-shadow: 0 0 4px var(--opponent-die-glow);
+}
+
+/* ── 행별 점수 표시 ── */
 .row-score {
-    width: 32px;
+    width: 28px;
+    min-width: 28px;
     text-align: center;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     font-weight: 800;
     color: var(--puka-gold);
     flex-shrink: 0;
 }
 
-/* 중앙 주사위 롤러 영역 */
+/* ── 중앙 주사위 롤러 영역 ── */
 .control-section {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
-    padding: 10px 0;
+    gap: 10px;
+    padding: 8px 0;
 }
 
 .status-msg {
-    font-size: 0.9rem;
+    font-size: 0.75rem;
     font-weight: 700;
     color: var(--puka-gold);
     text-align: center;
-    min-height: 20px;
+    min-height: 32px;
     text-shadow: 0 0 10px rgba(245, 158, 11, 0.2);
+    line-height: 1.4;
 }
 
-/* 주사위 3D 큐브 애니메이션 스타일 */
+/* ── 플랫 2D 주사위 ── */
 .dice-wrapper {
-    perspective: 600px;
-    width: 65px;
-    height: 65px;
-    margin: 10px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0;
 }
 
-.dice {
-    width: 100%;
-    height: 100%;
-    position: relative;
-    transform-style: preserve-3d;
-    transition: transform 0.5s ease;
-    cursor: default;
-}
-
-.dice-face {
-    position: absolute;
-    width: 65px;
-    height: 65px;
-    background: rgba(255, 255, 255, 0.08);
+.dice-flat {
+    width: 72px;
+    height: 72px;
+    background: rgba(255, 255, 255, 0.07);
     border: 2px solid rgba(255, 255, 255, 0.2);
-    border-radius: 12px;
+    border-radius: 14px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.9rem;
-    color: white;
-    font-weight: bold;
-    box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.1);
-    backface-visibility: hidden;
+    padding: 10px;
+    transition: all 0.25s ease;
 }
 
-/* 로아풍 주사위의 화려한 그라데이션 */
-.dice-face.face-active {
+/* 주사위 굴리는 중 흔들림 */
+.dice-flat.rolling {
+    animation: diceShake 0.07s infinite;
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+/* 결과 확정 시 골드 하이라이트 */
+.dice-flat.result-shown {
     background: linear-gradient(135deg, var(--puka-gold) 0%, #d97706 100%);
     border-color: #fff;
-    color: #111;
-    font-size: 2.2rem;
-    box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+    box-shadow: 0 0 24px rgba(245, 158, 11, 0.6);
 }
 
-/* 주사위 던지는 메인 버튼 */
+/* 중앙 주사위 도트 그리드 (3×3) */
+.dice-dots-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 3px;
+    width: 100%;
+    height: 100%;
+}
+
+.dice-dots-grid span {
+    border-radius: 50%;
+    background: transparent;
+    transition: background 0.1s;
+}
+
+/* 롤링 중 dot 색 (흰색) */
+.dice-flat.rolling .dice-dots-grid span.dot {
+    background: rgba(255, 255, 255, 0.7);
+}
+
+/* 결과 확정 후 dot 색 (진한 갈색 — 금색 배경 위) */
+.dice-flat.result-shown .dice-dots-grid span.dot {
+    background: #7c2d12;
+}
+
+/* 결과 숫자 라벨 */
+.dice-value-label {
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--puka-gold);
+    min-height: 2.6rem;
+    line-height: 1;
+    text-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
+    transition: all 0.2s;
+}
+
+.dice-value-label.hidden {
+    opacity: 0;
+}
+
+/* ── 주사위 굴리기 버튼 ── */
 .roll-btn {
     background: linear-gradient(135deg, var(--puka-emerald) 0%, #059669 100%);
     color: white;
     border: none;
-    padding: 12px 24px;
-    font-size: 1rem;
+    padding: 10px 16px;
+    font-size: 0.9rem;
     font-weight: 800;
     border-radius: 12px;
     cursor: pointer;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
     transition: var(--transition-smooth);
-    width: 80%;
+    width: 100%;
     justify-content: center;
 }
 
@@ -428,13 +548,13 @@ body {
     box-shadow: none;
 }
 
-/* 푸터 및 종합 점수판 */
+/* ── 푸터 ── */
 .game-footer {
     display: flex;
     justify-content: space-between;
     align-items: center;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
-    padding-top: 15px;
+    padding-top: 14px;
 }
 
 .score-summary {
@@ -444,16 +564,19 @@ body {
 }
 
 .total-score {
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     font-weight: 700;
     color: var(--text-muted);
 }
 
 .total-score span {
-    font-size: 1.1rem;
-    color: var(--text-primary);
+    font-size: 1.05rem;
     font-weight: 800;
+    color: var(--text-primary);
 }
+
+.player-total-disp span { color: var(--player-die-color); }
+.opponent-total-disp span { color: var(--opponent-die-color); }
 
 .restart-btn {
     background: rgba(255, 255, 255, 0.05);
@@ -476,7 +599,7 @@ body {
     color: var(--puka-gold);
 }
 
-/* 모달 및 팝업창 스타일 */
+/* ── 모달 ── */
 .modal-overlay {
     position: fixed;
     top: 0;
@@ -530,9 +653,7 @@ body {
     cursor: pointer;
 }
 
-.close-modal-btn:hover {
-    color: var(--text-primary);
-}
+.close-modal-btn:hover { color: var(--text-primary); }
 
 .modal-body {
     font-size: 0.88rem;
@@ -551,61 +672,10 @@ body {
     margin-bottom: 4px;
 }
 
-.modal-body p {
-    margin-bottom: 8px;
-}
+.modal-body p { margin-bottom: 8px; }
+.modal-body ul { margin-left: 20px; margin-bottom: 12px; }
+.modal-body li { margin-bottom: 4px; }
 
-.modal-body ul {
-    margin-left: 20px;
-    margin-bottom: 12px;
-}
-
-.modal-body li {
-    margin-bottom: 4px;
-}
-
-/* 폼 스타일 */
-.settings-desc {
-    margin-bottom: 15px;
-    color: var(--text-muted);
-}
-
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-bottom: 12px;
-}
-
-.form-group label {
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: var(--text-primary);
-}
-
-.form-group input {
-    background: rgba(0, 0, 0, 0.3);
-    border: 1px solid var(--panel-border);
-    color: var(--text-primary);
-    padding: 10px 12px;
-    border-radius: 8px;
-    outline: none;
-    font-size: 0.9rem;
-    transition: var(--transition-smooth);
-}
-
-.form-group input:focus {
-    border-color: var(--puka-gold);
-    box-shadow: 0 0 8px rgba(245, 158, 11, 0.2);
-}
-
-.modal-footer-btns {
-    display: flex;
-    gap: 10px;
-    justify-content: flex-end;
-}
-
-/* 버튼 테마 */
 .primary-btn {
     background: linear-gradient(135deg, var(--puka-gold) 0%, #d97706 100%);
     color: #111;
@@ -623,83 +693,60 @@ body {
     box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
 }
 
-.secondary-btn {
-    background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    color: var(--text-primary);
-    padding: 10px 20px;
-    font-size: 0.9rem;
-    font-weight: 700;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: var(--transition-smooth);
-}
-
-.secondary-btn:hover {
-    background: rgba(255, 255, 255, 0.05);
-    border-color: var(--text-muted);
-}
-
-/* 애니메이션 효과 정의 */
+/* ── 애니메이션 ── */
 @keyframes popIn {
-    0% { transform: scale(0.6); opacity: 0; }
-    100% { transform: scale(1); opacity: 1; }
+    0%   { transform: scale(0.6); opacity: 0; }
+    100% { transform: scale(1);   opacity: 1; }
+}
+
+@keyframes diceShake {
+    0%   { transform: rotate(-8deg) scale(0.92); }
+    50%  { transform: rotate(8deg)  scale(1.08); }
+    100% { transform: rotate(-8deg) scale(0.92); }
 }
 
 @keyframes shake {
     0%, 100% { transform: translateX(0); }
-    10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
-    20%, 40%, 60%, 80% { transform: translateX(4px); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+    20%, 40%, 60%, 80% { transform: translateX(5px); }
 }
 
 .shake-animation {
     animation: shake 0.4s ease-in-out;
 }
 
-/* 반응형 모바일 전용 주사위 격자 크기 조절 및 가로 고정 대응 */
+/* ── 반응형 (768px 이하: 소형 화면에서 컴팩트하게) ── */
 @media (max-width: 768px) {
     .game-container {
         padding: 12px;
         gap: 12px;
     }
-    
+
     .game-board-area {
-        grid-template-columns: 1fr 75px 1fr; /* 중앙 주사위를 더 콤팩트하게 */
+        grid-template-columns: 1fr 80px 1fr;
         gap: 6px;
     }
 
     .board-row {
         padding: 4px;
-        gap: 4px;
+        gap: 3px;
         border-radius: 8px;
     }
 
-    .cell {
-        font-size: 1.2rem;
-        border-radius: 6px;
-    }
+    .cell { border-radius: 6px; }
+
+    .cell-dice-dots { gap: 1px; padding: 2px; }
 
     .row-score {
-        font-size: 0.8rem;
+        font-size: 0.75rem;
         width: 20px;
+        min-width: 20px;
     }
 
-    .dice-wrapper {
-        width: 45px;
-        height: 45px;
-    }
+    .dice-flat { width: 54px; height: 54px; padding: 7px; }
+    .dice-value-label { font-size: 1.5rem; }
 
-    .dice-face {
-        width: 45px;
-        height: 45px;
-    }
+    .roll-btn { font-size: 0.75rem; padding: 8px 10px; }
 
-    .dice-face.face-active {
-        font-size: 1.6rem;
-    }
-
-    .roll-btn {
-        padding: 8px 12px;
-        font-size: 0.85rem;
-    }
+    .status-msg { font-size: 0.68rem; }
 }

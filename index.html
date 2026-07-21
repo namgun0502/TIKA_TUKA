@@ -2,51 +2,39 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <!-- 모바일 환경이나 다양한 화면 크기에서도 화면이 깨지지 않고 완벽하게 최적화되도록 설정합니다. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>파푸니카 티카투카 주사위 게임 🎲</title>
-    
-    <!-- 구글 폰트에서 세련되고 깔끔한 폰트(Outfit 및 눈에 띄는 주사위 테마에 어울리는 폰트)를 가져옵니다. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Noto+Sans+KR:wght@300;400;700&display=swap" rel="stylesheet">
-    
-    <!-- 아이콘 표시를 위해 FontAwesome을 가져옵니다. -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <!-- 게임 디자인을 위한 style.css 파일을 연결합니다. -->
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-    <!-- 화면 전체를 감싸는 메인 컨테이너입니다. 파푸니카의 해변 느낌이 나도록 꾸며집니다. -->
     <div class="game-container">
-        
-        <!-- 게임 헤더 영역: 로고, 도움말 버튼, 사운드 토글 버튼이 들어갑니다. -->
+
+        <!-- 헤더 -->
         <header class="game-header">
             <div class="header-left">
                 <span class="sub-title">MAHARAKA SUMMER FESTIVAL</span>
                 <h1>티카투카 미니게임 🎲</h1>
             </div>
             <div class="header-right">
-                <!-- 소리를 켜고 끌 수 있는 고급스러운 버튼입니다. -->
                 <button id="sound-toggle-btn" class="icon-btn" title="효과음 켜기/끄기">
                     <i class="fas fa-volume-up"></i>
                 </button>
-                <!-- 게임 방법을 알려주는 도움말 버튼입니다. -->
                 <button id="help-btn" class="icon-btn" title="게임 규칙 보기">
                     <i class="fas fa-question-circle"></i>
                 </button>
             </div>
         </header>
 
-        <!-- 모드 설정 영역: AI 난이도 및 1대1 모드 선택 -->
+        <!-- 모드 설정 -->
         <section class="mode-settings-panel">
             <div class="mode-tabs">
                 <button id="mode-ai-btn" class="mode-tab active">AI 대전</button>
                 <button id="mode-local-btn" class="mode-tab">1대1 대전</button>
             </div>
-            
             <div id="ai-difficulty-wrapper" class="difficulty-select">
                 <label for="ai-difficulty">AI 난이도:</label>
                 <select id="ai-difficulty">
@@ -57,7 +45,7 @@
             </div>
         </section>
 
-        <!-- 실시간 연승 / 전적 전광판 (Supabase 연동 상태에 따라 동적 표시) -->
+        <!-- 연승 전광판 -->
         <section class="leaderboard-status" id="leaderboard-status">
             <div class="stat-badge streak-badge">
                 <i class="fas fa-fire"></i> 현재 연승: <span id="current-streak-val">0</span>
@@ -70,72 +58,10 @@
             </div>
         </section>
 
-        <!-- 게임판 전체 레이아웃 -->
+        <!-- 게임판 전체 레이아웃 (왼쪽: 남건 / 중앙: 주사위 / 오른쪽: AI) -->
         <main class="game-board-area">
 
-            <!-- 1. AI (또는 Player 2) 영역 -->
-            <section class="board-section opponent-section" id="section-opponent">
-                <div class="player-info">
-                    <span class="avatar" id="opponent-avatar">🦜</span>
-                    <span class="name" id="opponent-name-display">파푸니카 앵무새 (AI)</span>
-                    <div class="victory-dots" id="opponent-victory-dots">
-                        <!-- 라인별 우세를 시각적으로 표시해줍니다. -->
-                        <span class="dot"></span>
-                        <span class="dot"></span>
-                        <span class="dot"></span>
-                    </div>
-                </div>
-
-                <!-- 상대방의 3x3 보드판 (가로 행 구조) -->
-                <div class="board" id="opponent-board">
-                    <!-- 1번 가로 라인 (Row 0) -->
-                    <div class="board-row" data-row="0">
-                        <div class="cell" data-col="0"></div>
-                        <div class="cell" data-col="1"></div>
-                        <div class="cell" data-col="2"></div>
-                        <div class="row-score" id="opp-score-0">0</div>
-                    </div>
-                    <!-- 2번 가로 라인 (Row 1) -->
-                    <div class="board-row" data-row="1">
-                        <div class="cell" data-col="0"></div>
-                        <div class="cell" data-col="1"></div>
-                        <div class="cell" data-col="2"></div>
-                        <div class="row-score" id="opp-score-1">0</div>
-                    </div>
-                    <!-- 3번 가로 라인 (Row 2) -->
-                    <div class="board-row" data-row="2">
-                        <div class="cell" data-col="0"></div>
-                        <div class="cell" data-col="1"></div>
-                        <div class="cell" data-col="2"></div>
-                        <div class="row-score" id="opp-score-2">0</div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 2. 중앙 주사위 제어 및 상태 영역 -->
-            <section class="control-section">
-                <!-- 게임 상황 메시지 -->
-                <div class="status-msg" id="status-message">게임 시작을 위해 주사위를 굴려주세요!</div>
-                
-                <!-- 입체감 있는 3D 주사위가 굴러갈 영역 -->
-                <div class="dice-wrapper">
-                    <div class="dice" id="rolling-dice">
-                        <div class="dice-face face-1">●</div>
-                        <div class="dice-face face-2">●<br>　<br>　　●</div>
-                        <div class="dice-face face-3">●<br>　●<br>　　●</div>
-                        <div class="dice-face face-4">●　●<br>　　<br>●　●</div>
-                        <div class="dice-face face-5">●　●<br>　●<br>●　●</div>
-                        <div class="dice-face face-6">●　●<br>●　●<br>●　●</div>
-                    </div>
-                </div>
-
-                <!-- 플레이어가 주사위를 굴리는 버튼 -->
-                <button id="roll-btn" class="roll-btn">
-                    <i class="fas fa-dice"></i> 주사위 굴리기
-                </button>
-            </section>
-
-            <!-- 3. 플레이어 1 (남건) 영역 -->
+            <!-- 1. 플레이어 1 (남건) 영역 — 왼쪽 -->
             <section class="board-section player-section" id="section-player">
                 <div class="player-info">
                     <span class="avatar">👦</span>
@@ -146,24 +72,19 @@
                         <span class="dot"></span>
                     </div>
                 </div>
-
-                <!-- 남건의 3x3 보드판 (가로 행 구조) -->
                 <div class="board" id="player-board">
-                    <!-- 1번 가로 라인 (Row 0) -->
                     <div class="board-row" data-row="0">
                         <div class="cell" data-col="0"></div>
                         <div class="cell" data-col="1"></div>
                         <div class="cell" data-col="2"></div>
                         <div class="row-score" id="play-score-0">0</div>
                     </div>
-                    <!-- 2번 가로 라인 (Row 1) -->
                     <div class="board-row" data-row="1">
                         <div class="cell" data-col="0"></div>
                         <div class="cell" data-col="1"></div>
                         <div class="cell" data-col="2"></div>
                         <div class="row-score" id="play-score-1">0</div>
                     </div>
-                    <!-- 3번 가로 라인 (Row 2) -->
                     <div class="board-row" data-row="2">
                         <div class="cell" data-col="0"></div>
                         <div class="cell" data-col="1"></div>
@@ -173,20 +94,76 @@
                 </div>
             </section>
 
+            <!-- 2. 중앙 주사위 제어 영역 -->
+            <section class="control-section">
+                <div class="status-msg" id="status-message">게임 시작을 위해 주사위를 굴려주세요!</div>
+
+                <!-- 플랫 2D 주사위 (눈 점 패턴 표시) -->
+                <div class="dice-wrapper">
+                    <div class="dice-flat" id="rolling-dice">
+                        <div class="dice-dots-grid" id="dice-dots-display">
+                            <!-- JS가 동적으로 채워줌 -->
+                            <span></span><span></span><span></span>
+                            <span></span><span></span><span></span>
+                            <span></span><span></span><span></span>
+                        </div>
+                    </div>
+                    <!-- 굴린 결과 숫자를 크게 표시 -->
+                    <div class="dice-value-label" id="dice-value-label">?</div>
+                </div>
+
+                <button id="roll-btn" class="roll-btn">
+                    <i class="fas fa-dice"></i> 주사위 굴리기
+                </button>
+            </section>
+
+            <!-- 3. AI (또는 Player 2) 영역 — 오른쪽 -->
+            <section class="board-section opponent-section" id="section-opponent">
+                <div class="player-info">
+                    <span class="avatar" id="opponent-avatar">🦜</span>
+                    <span class="name" id="opponent-name-display">파푸니카 앵무새 (AI)</span>
+                    <div class="victory-dots" id="opponent-victory-dots">
+                        <span class="dot"></span>
+                        <span class="dot"></span>
+                        <span class="dot"></span>
+                    </div>
+                </div>
+                <div class="board" id="opponent-board">
+                    <div class="board-row" data-row="0">
+                        <div class="row-score" id="opp-score-0">0</div>
+                        <div class="cell" data-col="0"></div>
+                        <div class="cell" data-col="1"></div>
+                        <div class="cell" data-col="2"></div>
+                    </div>
+                    <div class="board-row" data-row="1">
+                        <div class="row-score" id="opp-score-1">0</div>
+                        <div class="cell" data-col="0"></div>
+                        <div class="cell" data-col="1"></div>
+                        <div class="cell" data-col="2"></div>
+                    </div>
+                    <div class="board-row" data-row="2">
+                        <div class="row-score" id="opp-score-2">0</div>
+                        <div class="cell" data-col="0"></div>
+                        <div class="cell" data-col="1"></div>
+                        <div class="cell" data-col="2"></div>
+                    </div>
+                </div>
+            </section>
+
         </main>
 
-        <!-- 게임 하단 제어판 (점수 요약 및 재시작) -->
+        <!-- 게임 푸터 -->
         <footer class="game-footer">
             <div class="score-summary">
-                <div class="total-score">P1(남건) 총점: <span id="player-total">0</span></div>
-                <div class="total-score">상대 총점: <span id="opponent-total">0</span></div>
+                <div class="total-score player-total-disp">P1(남건) 총점: <span id="player-total">0</span></div>
+                <div class="total-score opponent-total-disp">상대 총점: <span id="opponent-total">0</span></div>
             </div>
             <button id="restart-btn" class="restart-btn">
                 <i class="fas fa-undo"></i> 게임 다시 시작
             </button>
         </footer>
 
-        <!-- 도움말(게임 방법) 모달 팝업 창 -->
+        <!-- 도움말 모달 -->
         <div class="modal-overlay" id="help-modal">
             <div class="modal-content">
                 <header class="modal-header">
@@ -196,19 +173,18 @@
                 <div class="modal-body">
                     <h3>1. 주사위 배치</h3>
                     <p>내 턴이 오면 주사위를 굴린 뒤, 내 보드의 비어 있는 가로 라인(1, 2, 3행) 중 하나를 선택해 넣습니다. 주사위는 왼쪽부터 차례대로 쌓입니다.</p>
-                    
                     <h3>2. 주사위 제거 (알까기 💥)</h3>
                     <p>내가 주사위를 놓은 가로 라인과 <strong>동일한 상대방 가로 라인</strong>에 <strong>같은 숫자의 주사위</strong>가 있다면, 상대방의 해당 주사위들을 모두 파괴해서 날려 보낼 수 있습니다!</p>
-                    
                     <h3>3. 같은 눈 보너스 (점수 뻥튀기 📈)</h3>
-                    <p>한 라인에 같은 숫자의 주사위를 모으면 점수가 배로 늘어납니다!</p>
+                    <p>한 라인에 같은 숫자의 주사위를 모으면 점수가 추가됩니다!</p>
                     <ul>
-                        <li>동일 숫자 2개: 해당 숫자 &times; 3배 (예: 5가 2개면 기존 합 10점에 5점이 추가되어 **15점**)</li>
-                        <li>동일 숫자 3개: 해당 숫자 &times; 5배 (예: 5가 3개면 기존 합 15점에 10점이 추가되어 **25점**)</li>
+                        <li>동일 숫자 2개: 해당 숫자 &times; 3 (예: 5가 2개 = 15점)</li>
+                        <li>동일 숫자 3개: 해당 숫자 &times; 5 (예: 5가 3개 = 25점)</li>
                     </ul>
-
                     <h3>4. 승리 조건 (로아 오리지널 룰 🏆)</h3>
-                    <p>누구든 보드 9칸이 가득 차면 게임이 끝납니다. 이때 전체 총점이 아니라, <strong>3개의 가로 라인 중 2개 이상의 라인에서 더 높은 점수를 획득한 플레이어</strong>가 최종 승리합니다!</p>
+                    <p>누구든 보드 9칸이 가득 차면 게임이 끝납니다. <strong>3개의 가로 라인 중 2개 이상의 라인에서 더 높은 점수를 획득한 플레이어</strong>가 최종 승리합니다!</p>
+                    <h3>5. 주사위 색상 구분 🎨</h3>
+                    <p><span style="color:#3b82f6">■ 파란색</span> 주사위는 남건(플레이어 1), <span style="color:#f43f5e">■ 빨간색</span> 주사위는 AI(상대방)입니다.</p>
                 </div>
                 <button class="primary-btn" id="modal-confirm-btn">확인했습니다</button>
             </div>
@@ -216,11 +192,8 @@
 
     </div>
 
-    <!-- Supabase JS 라이브러리를 가져옵니다. -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <!-- 설정용 파일 연결 (상시 자동 연동) -->
     <script src="config.js"></script>
-    <!-- 게임의 실제 동작을 제어할 스크립트 연결 -->
     <script src="app.js"></script>
 </body>
 </html>
