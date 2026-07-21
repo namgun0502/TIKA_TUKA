@@ -9,9 +9,9 @@ const state = {
     aiDifficulty: 'normal',   // AI 난이도: 'easy', 'normal', 'hard'
     currentPlayer: 1,        // 현재 턴인 플레이어 (1: 플레이어 1(남건) / 2: AI 또는 플레이어 2)
     
-    // 3x3 보드를 2차원 배열로 관리합니다. 각 열(Column)은 최대 3개의 주사위 숫자를 가질 수 있는 배열입니다.
-    playerBoard: [[], [], []],   // 플레이어 1의 보드 [1열, 2열, 3열]
-    opponentBoard: [[], [], []], // 상대방(AI 또는 P2)의 보드 [1열, 2열, 3열]
+    // 3x3 보드를 2차원 배열로 관리합니다. 각 행(Row)은 최대 3개의 주사위 숫자를 가질 수 있는 배열입니다.
+    playerBoard: [[], [], []],   // 플레이어 1의 보드 [1행, 2행, 3행]
+    opponentBoard: [[], [], []], // 상대방(AI 또는 P2)의 보드 [1행, 2행, 3행]
     
     currentDiceValue: 0,     // 현재 턴에 굴려서 나온 주사위 값 (0: 아직 안 굴림)
     isRolling: false,        // 주사위 롤러가 애니메이션 중인지 여부 (중복 클릭 방지)
@@ -227,7 +227,7 @@ const DOM = {
     opponentAvatar: document.getElementById('opponent-avatar'),
     playerNameDisplay: document.getElementById('player-name-display'),
     
-    // 우세 열 별 시각적 뱃지
+    // 우세 라인 별 시각적 뱃지
     playerVictoryDots: document.getElementById('player-victory-dots').children,
     opponentVictoryDots: document.getElementById('opponent-victory-dots').children,
     
@@ -251,9 +251,7 @@ const DOM = {
 const DB = {
     // config.js에 입력된 설정 자동 로드 및 연동
     loadConfig() {
-        // config.js가 로드되어 전역 변수 SUPABASE_CONFIG가 설정되어 있는지 확인합니다.
         if (typeof SUPABASE_CONFIG !== 'undefined' && SUPABASE_CONFIG.url && SUPABASE_CONFIG.key) {
-            // 주소나 키가 기본 플레이스홀더 텍스트가 아닌 실제 입력 상태인지 확인합니다.
             const isPlaceholder = SUPABASE_CONFIG.url.includes("your-project-url") || SUPABASE_CONFIG.key.includes("your-anon-key-here");
             
             if (!isPlaceholder) {
@@ -304,7 +302,6 @@ const DB = {
             if (error) throw error;
 
             if (data) {
-                // DB의 최신 값으로 로컬 캐시 동기화
                 state.localStats = {
                     currentStreak: data.current_win_streak,
                     maxStreak: data.max_win_streak,
@@ -321,7 +318,6 @@ const DB = {
 
     // 승패 전적 기록 자동 저장
     async recordResult(isWon) {
-        // 1. 로컬 상태 먼저 갱신
         if (isWon) {
             state.localStats.wins += 1;
             state.localStats.currentStreak += 1;
@@ -335,7 +331,6 @@ const DB = {
         localStorage.setItem('tikatuka_local_stats', JSON.stringify(state.localStats));
         this.updateStatsUI();
 
-        // 2. Supabase DB 연동 업데이트 실행
         if (!state.supabaseClient) return;
         const name = (typeof SUPABASE_CONFIG !== 'undefined' ? SUPABASE_CONFIG.playerName : '남건') || '남건';
 
@@ -349,7 +344,6 @@ const DB = {
             if (error) throw error;
 
             if (data) {
-                // 기존 데이터 업데이트
                 const updatedStreak = isWon ? data.current_win_streak + 1 : 0;
                 const updatedMaxStreak = Math.max(updatedStreak, data.max_win_streak);
                 const updatedWins = isWon ? data.total_wins + 1 : data.total_wins;
@@ -366,7 +360,6 @@ const DB = {
                     })
                     .eq('id', data.id);
             } else {
-                // 첫 데이터 생성
                 await state.supabaseClient
                     .from('tikatuka_leaderboard')
                     .insert({
@@ -383,7 +376,6 @@ const DB = {
         }
     },
 
-    // 전광판 화면 갱신
     updateStatsUI() {
         DOM.currentStreakVal.textContent = state.localStats.currentStreak;
         DOM.maxStreakVal.textContent = state.localStats.maxStreak;
@@ -396,12 +388,12 @@ const DB = {
 // 5. 핵심 보드 게임 엔진 및 룰 로직
 // ==========================================
 const GameEngine = {
-    // 1열 점수를 공식에 맞춰 계산합니다.
-    calculateColumnScore(colArray) {
-        if (colArray.length === 0) return 0;
+    // 1행(가로 라인)의 점수를 오리지널 공식에 맞춰 계산합니다.
+    calculateRowScore(rowArray) {
+        if (rowArray.length === 0) return 0;
         
         const counts = {};
-        colArray.forEach(val => {
+        rowArray.forEach(val => {
             counts[val] = (counts[val] || 0) + 1;
         });
 
@@ -411,9 +403,9 @@ const GameEngine = {
             if (count === 1) {
                 total += numVal;
             } else if (count === 2) {
-                total += numVal * 3; // 5가 2개면 기존 합 10점에 5점이 더 추가되어 N * 3 = 15점
+                total += numVal * 3; // 5가 2개면 기존 합 10점에 5점이 추가되어 N * 3 = 15점
             } else if (count === 3) {
-                total += numVal * 5; // 5가 3개면 기존 합 15점에 10점이 더 추가되어 N * 5 = 25점
+                total += numVal * 5; // 5가 3개면 기존 합 15점에 10점이 추가되어 N * 5 = 25점
             }
         }
         return total;
@@ -421,13 +413,14 @@ const GameEngine = {
 
     // 보드의 전체 총점을 계산하여 실시간 스코어 업데이트
     calculateAllScores() {
-        const pScores = state.playerBoard.map(col => this.calculateColumnScore(col));
-        const oScores = state.opponentBoard.map(col => this.calculateColumnScore(col));
+        // 이제 열(col)이 아니라 행(row) 기반으로 계산합니다.
+        const pScores = state.playerBoard.map(row => this.calculateRowScore(row));
+        const oScores = state.opponentBoard.map(row => this.calculateRowScore(row));
 
-        // 각 열의 점수 화면 표시 업데이트
-        for (let col = 0; col < 3; col++) {
-            document.getElementById(`play-score-${col}`).textContent = pScores[col];
-            document.getElementById(`opp-score-${col}`).textContent = oScores[col];
+        // 각 가로 행의 점수 화면 표시 업데이트
+        for (let row = 0; row < 3; row++) {
+            document.getElementById(`play-score-${row}`).textContent = pScores[row];
+            document.getElementById(`opp-score-${row}`).textContent = oScores[row];
         }
 
         // 전체 점수 합산
@@ -437,21 +430,21 @@ const GameEngine = {
         DOM.playerTotal.textContent = pTotal;
         DOM.opponentTotal.textContent = oTotal;
 
-        // 라인별 3판 2선승 우세 비교 및 승리 점(Dot) 실시간 활성화
+        // 라인(행)별 3판 2선승 우세 비교 및 승리 점(Dot) 실시간 활성화
         let playerWonLines = 0;
         let opponentWonLines = 0;
 
-        for (let col = 0; col < 3; col++) {
-            const pDot = DOM.playerVictoryDots[col];
-            const oDot = DOM.opponentVictoryDots[col];
+        for (let row = 0; row < 3; row++) {
+            const pDot = DOM.playerVictoryDots[row];
+            const oDot = DOM.opponentVictoryDots[row];
 
             pDot.classList.remove('won');
             oDot.classList.remove('won');
 
-            if (pScores[col] > oScores[col]) {
+            if (pScores[row] > oScores[row]) {
                 pDot.classList.add('won');
                 playerWonLines += 1;
-            } else if (oScores[col] > pScores[col]) {
+            } else if (oScores[row] > pScores[row]) {
                 oDot.classList.add('won');
                 opponentWonLines += 1;
             }
@@ -462,15 +455,15 @@ const GameEngine = {
 
     // 플레이어가 9칸 가득 찼는지 체크
     isBoardFull(board) {
-        return board.every(col => col.length >= 3);
+        return board.every(row => row.length >= 3);
     },
 
-    // 상대방 보드에서 특정 숫자가 있는 주사위를 전부 제거하는 알까기 기능!
-    eliminateOpponentDice(targetBoard, colIndex, diceValue) {
-        const originalLength = targetBoard[colIndex].length;
-        targetBoard[colIndex] = targetBoard[colIndex].filter(val => val !== diceValue);
+    // 상대방 보드에서 특정 숫자가 있는 주사위를 전부 제거하는 알까기 기능! (동일 행 비교)
+    eliminateOpponentDice(targetBoard, rowIndex, diceValue) {
+        const originalLength = targetBoard[rowIndex].length;
+        targetBoard[rowIndex] = targetBoard[rowIndex].filter(val => val !== diceValue);
         
-        const eliminatedCount = originalLength - targetBoard[colIndex].length;
+        const eliminatedCount = originalLength - targetBoard[rowIndex].length;
         if (eliminatedCount > 0) {
             AudioSynth.playExplodeSound();
             return true;
@@ -480,67 +473,69 @@ const GameEngine = {
 };
 
 // ==========================================
-// 6. 지능형 AI 배치 알고리즘
+// 6. 지능형 AI 배치 알고리즘 (가로 행 방식)
 // ==========================================
 const AIEngine = {
-    decideBestColumn(diceVal, difficulty) {
-        const availableCols = [];
-        for (let c = 0; c < 3; c++) {
-            if (state.opponentBoard[c].length < 3) {
-                availableCols.push(c);
+    decideBestRow(diceVal, difficulty) {
+        const availableRows = [];
+        for (let r = 0; r < 3; r++) {
+            if (state.opponentBoard[r].length < 3) {
+                availableRows.push(r);
             }
         }
 
-        if (availableCols.length === 0) return 0;
+        if (availableRows.length === 0) return 0;
 
         if (difficulty === 'easy') {
-            const idx = Math.floor(Math.random() * availableCols.length);
-            return availableCols[idx];
+            const idx = Math.floor(Math.random() * availableRows.length);
+            return availableRows[idx];
         }
 
         if (difficulty === 'normal' && Math.random() < 0.5) {
-            const idx = Math.floor(Math.random() * availableCols.length);
-            return availableCols[idx];
+            const idx = Math.floor(Math.random() * availableRows.length);
+            return availableRows[idx];
         }
 
         // 최선의 의사결정 시뮬레이션
-        let bestCol = availableCols[0];
+        let bestRow = availableRows[0];
         let maxWeight = -999;
 
-        for (const col of availableCols) {
+        for (const row of availableRows) {
             let weight = 0;
 
-            const targetCol = state.playerBoard[col];
-            const matchingCount = targetCol.filter(v => v === diceVal).length;
+            // 가중치 법칙 A: 알까기(상대 동일 행의 주사위 제거) 찬스
+            const targetRow = state.playerBoard[row];
+            const matchingCount = targetRow.filter(v => v === diceVal).length;
             if (matchingCount > 0) {
                 weight += (diceVal * matchingCount) * 4; 
             }
 
-            const selfCol = state.opponentBoard[col];
-            const selfMatchingCount = selfCol.filter(v => v === diceVal).length;
+            // 가중치 법칙 B: 내 보드 가로행에 시너지 콤보
+            const selfRow = state.opponentBoard[row];
+            const selfMatchingCount = selfRow.filter(v => v === diceVal).length;
             if (selfMatchingCount > 0) {
                 weight += (diceVal * (selfMatchingCount + 1)) * 2;
             }
 
-            if (selfCol.length === 2) {
+            if (selfRow.length === 2) {
                 weight -= 3;
             }
 
-            if (diceVal >= 5 && selfCol.length === 0) {
+            if (diceVal >= 5 && selfRow.length === 0) {
                 weight += 5;
             }
 
-            if (diceVal <= 2 && selfCol.length > 0 && selfMatchingCount === 0) {
+            if (diceVal <= 2 && selfRow.length > 0 && selfMatchingCount === 0) {
                 weight += 2;
             }
 
             if (weight > maxWeight) {
                 maxWeight = weight;
-                bestCol = col;
+                bestRow = row;
             }
         }
 
-        return bestCol;
+        return bestRow;
     }
 };
 
@@ -563,7 +558,6 @@ const GameManager = {
         GameEngine.calculateAllScores();
         this.syncTurnUI();
 
-        // 닉네임 동기화
         const pName = (typeof SUPABASE_CONFIG !== 'undefined' ? SUPABASE_CONFIG.playerName : '남건') || '남건';
         DOM.playerNameDisplay.textContent = `${pName} (Player 1)`;
         DOM.playerTotal.parentElement.childNodes[0].textContent = `P1(${pName}) 총점: `;
@@ -575,11 +569,11 @@ const GameManager = {
         DOM.sectionPlayer.classList.remove('active-turn');
         DOM.sectionOpponent.classList.remove('active-turn');
 
-        const playColumns = DOM.playerBoard.querySelectorAll('.board-column');
-        const oppColumns = DOM.opponentBoard.querySelectorAll('.board-column');
+        const playRows = DOM.playerBoard.querySelectorAll('.board-row');
+        const oppRows = DOM.opponentBoard.querySelectorAll('.board-row');
         
-        playColumns.forEach(c => c.classList.remove('active-column'));
-        oppColumns.forEach(c => c.classList.remove('active-column'));
+        playRows.forEach(r => r.classList.remove('active-row'));
+        oppRows.forEach(r => r.classList.remove('active-row'));
 
         const pName = (typeof SUPABASE_CONFIG !== 'undefined' ? SUPABASE_CONFIG.playerName : '남건') || '남건';
 
@@ -587,9 +581,9 @@ const GameManager = {
             DOM.sectionPlayer.classList.add('active-turn');
             DOM.statusMessage.textContent = `${pName}님의 차례입니다. 주사위를 굴리세요!`;
             
-            playColumns.forEach((col, idx) => {
+            playRows.forEach((row, idx) => {
                 if (state.playerBoard[idx].length < 3) {
-                    col.classList.add('active-column');
+                    row.classList.add('active-row');
                 }
             });
             DOM.rollBtn.disabled = state.currentDiceValue !== 0;
@@ -602,9 +596,9 @@ const GameManager = {
                 setTimeout(() => this.playAITurn(), 1000);
             } else {
                 DOM.statusMessage.textContent = `플레이어 2의 차례입니다. 주사위를 굴리세요!`;
-                oppColumns.forEach((col, idx) => {
+                oppRows.forEach((row, idx) => {
                     if (state.opponentBoard[idx].length < 3) {
-                        col.classList.add('active-column');
+                        row.classList.add('active-row');
                     }
                 });
                 DOM.rollBtn.disabled = state.currentDiceValue !== 0;
@@ -633,12 +627,10 @@ const GameManager = {
                 this.setDiceFaceUI(finalVal, true);
                 state.isRolling = false;
 
-                const pName = (typeof SUPABASE_CONFIG !== 'undefined' ? SUPABASE_CONFIG.playerName : '남건') || '남건';
-
                 if (state.currentPlayer === 1) {
-                    DOM.statusMessage.textContent = `주사위 [${finalVal}] 나왔습니다! 배치할 열을 골라주세요.`;
+                    DOM.statusMessage.textContent = `주사위 [${finalVal}] 나왔습니다! 배치할 가로 라인을 골라주세요.`;
                 } else if (state.gameMode === 'local') {
-                    DOM.statusMessage.textContent = `플레이어 2: 주사위 [${finalVal}] 나왔습니다! 배치할 열을 골라주세요.`;
+                    DOM.statusMessage.textContent = `플레이어 2: 주사위 [${finalVal}] 나왔습니다! 배치할 가로 라인을 골라주세요.`;
                 }
                 
                 this.syncTurnUI();
@@ -674,21 +666,21 @@ const GameManager = {
         DOM.rollingDice.style.transform = 'rotateX(20deg) rotateY(20deg)';
     },
 
-    placeDice(colIndex) {
+    placeDice(rowIndex) {
         if (state.currentDiceValue === 0 || state.isRolling) return;
         
         const activeBoard = state.currentPlayer === 1 ? state.playerBoard : state.opponentBoard;
         const targetBoard = state.currentPlayer === 1 ? state.opponentBoard : state.playerBoard;
         
-        if (activeBoard[colIndex].length >= 3) {
-            DOM.statusMessage.textContent = '해당 열은 이미 꽉 찼습니다! 다른 열을 골라주세요.';
+        if (activeBoard[rowIndex].length >= 3) {
+            DOM.statusMessage.textContent = '해당 가로 라인은 이미 꽉 찼습니다! 다른 라인을 골라주세요.';
             return;
         }
 
-        activeBoard[colIndex].push(state.currentDiceValue);
+        activeBoard[rowIndex].push(state.currentDiceValue);
         AudioSynth.playPlaceSound();
 
-        const isEliminated = GameEngine.eliminateOpponentDice(targetBoard, colIndex, state.currentDiceValue);
+        const isEliminated = GameEngine.eliminateOpponentDice(targetBoard, rowIndex, state.currentDiceValue);
         
         if (isEliminated) {
             const targetSection = state.currentPlayer === 1 ? DOM.sectionOpponent : DOM.sectionPlayer;
@@ -730,8 +722,8 @@ const GameManager = {
                 state.isRolling = false;
                 
                 setTimeout(() => {
-                    const aiDecisionCol = AIEngine.decideBestColumn(state.currentDiceValue, state.aiDifficulty);
-                    this.placeDice(aiDecisionCol);
+                    const aiDecisionRow = AIEngine.decideBestRow(state.currentDiceValue, state.aiDifficulty);
+                    this.placeDice(aiDecisionRow);
                 }, 850);
             }
         }, 80);
@@ -776,24 +768,25 @@ const GameManager = {
     },
 
     renderBoards() {
-        const renderSingleBoard = (boardData, boardElement, isOpponent) => {
-            const cols = boardElement.querySelectorAll('.board-column');
+        const renderSingleBoard = (boardData, boardElement) => {
+            const rows = boardElement.querySelectorAll('.board-row');
             
-            for (let c = 0; c < 3; c++) {
-                const cells = cols[c].querySelectorAll('.cell');
-                const colData = boardData[c];
+            for (let r = 0; r < 3; r++) {
+                const cells = rows[r].querySelectorAll('.cell');
+                const rowData = boardData[r];
 
-                for (let r = 0; r < 3; r++) {
-                    const cell = cells[r];
+                // 가로 행 내부의 셀을 왼쪽부터 차례대로 렌더링
+                for (let c = 0; c < 3; c++) {
+                    const cell = cells[c];
                     cell.textContent = '';
                     cell.className = 'cell';
 
-                    const value = colData[r];
+                    const value = rowData[c];
                     if (value !== undefined) {
                         cell.textContent = value;
                         cell.classList.add('has-value');
 
-                        const frequency = colData.filter(v => v === value).length;
+                        const frequency = rowData.filter(v => v === value).length;
                         if (frequency === 2) {
                             cell.classList.add('multiplier-2');
                         } else if (frequency === 3) {
@@ -804,8 +797,8 @@ const GameManager = {
             }
         };
 
-        renderSingleBoard(state.playerBoard, DOM.playerBoard, false);
-        renderSingleBoard(state.opponentBoard, DOM.opponentBoard, true);
+        renderSingleBoard(state.playerBoard, DOM.playerBoard);
+        renderSingleBoard(state.opponentBoard, DOM.opponentBoard);
     }
 };
 
@@ -824,24 +817,25 @@ function bindEvents() {
         }
     });
 
-    const bindColumnClicks = (boardElement, isPlayer) => {
-        const columns = boardElement.querySelectorAll('.board-column');
-        columns.forEach(col => {
-            col.addEventListener('click', () => {
-                const colIdx = parseInt(col.getAttribute('data-col'), 10);
+    // 가로 행(row) 클릭 이벤트를 연결합니다.
+    const bindRowClicks = (boardElement, isPlayer) => {
+        const rows = boardElement.querySelectorAll('.board-row');
+        rows.forEach(row => {
+            row.addEventListener('click', () => {
+                const rowIdx = parseInt(row.getAttribute('data-row'), 10);
                 
                 if (state.currentPlayer === 1 && isPlayer) {
-                    GameManager.placeDice(colIdx);
+                    GameManager.placeDice(rowIdx);
                 } 
                 else if (state.currentPlayer === 2 && !isPlayer && state.gameMode === 'local') {
-                    GameManager.placeDice(colIdx);
+                    GameManager.placeDice(rowIdx);
                 }
             });
         });
     };
 
-    bindColumnClicks(DOM.playerBoard, true);
-    bindColumnClicks(DOM.opponentBoard, false);
+    bindRowClicks(DOM.playerBoard, true);
+    bindRowClicks(DOM.opponentBoard, false);
 
     DOM.modeAiBtn.addEventListener('click', () => {
         if (state.gameMode === 'ai') return;

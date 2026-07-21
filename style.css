@@ -254,47 +254,43 @@ body {
     box-shadow: 0 0 8px var(--puka-gold);
 }
 
-/* 보드 그리드 (3개 열) */
+/* 보드 전체 (세로로 3행 나열) */
 .board {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
-.board-column {
+/* 개별 가로 행 (주사위가 좌우로 놓임) */
+.board-row {
     background: rgba(0, 0, 0, 0.3);
     border: 1px solid rgba(255, 255, 255, 0.05);
     border-radius: 12px;
     padding: 6px;
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    align-items: center;
     gap: 6px;
-    min-height: 110px;
-    position: relative;
     cursor: not-allowed;
     transition: var(--transition-smooth);
 }
 
-/* 활성화된 열 (클릭/드롭 배치 가능) */
-.board-section.active-turn .board-column.active-column {
+/* 활성화된 가로 행 (클릭 배치 가능) */
+.board-section.active-turn .board-row.active-row {
     cursor: pointer;
     border-color: rgba(16, 185, 129, 0.2);
     background: rgba(16, 185, 129, 0.03);
 }
 
-.board-section.active-turn .board-column.active-column:hover {
+.board-section.active-turn .board-row.active-row:hover {
     border-color: var(--puka-emerald);
     background: rgba(16, 185, 129, 0.08);
-    transform: translateY(-2px);
-}
-
-/* 상대방 보드는 거꾸로(아래에서 위로 채워지게) 표시 */
-.opponent-section .board-column {
-    flex-direction: column-reverse;
+    transform: translateX(2px); /* 가로 배치이므로 우측으로 살짝 이동하는 반응 제공 */
 }
 
 /* 개별 주사위 칸 (셀) */
 .cell {
+    flex: 1;
     aspect-ratio: 1;
     background: rgba(255, 255, 255, 0.02);
     border: 1px dashed rgba(255, 255, 255, 0.1);
@@ -328,19 +324,14 @@ body {
     box-shadow: 0 0 15px rgba(236, 72, 153, 0.3);
 }
 
-/* 열별 점수 표시 */
-.column-score {
+/* 행별(가로줄별) 점수 표시 */
+.row-score {
+    width: 32px;
     text-align: center;
     font-size: 0.95rem;
     font-weight: 800;
     color: var(--puka-gold);
-    margin-top: 4px;
-}
-
-/* 상대방 열 점수는 위에 표시되도록 배치 */
-.opponent-section .column-score {
-    margin-top: 0;
-    margin-bottom: 4px;
+    flex-shrink: 0;
 }
 
 /* 중앙 주사위 롤러 영역 */
@@ -677,10 +668,9 @@ body {
         gap: 6px;
     }
 
-    .board-column {
+    .board-row {
         padding: 4px;
         gap: 4px;
-        min-height: 80px;
         border-radius: 8px;
     }
 
@@ -689,8 +679,9 @@ body {
         border-radius: 6px;
     }
 
-    .column-score {
+    .row-score {
         font-size: 0.8rem;
+        width: 20px;
     }
 
     .dice-wrapper {
