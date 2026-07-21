@@ -200,9 +200,9 @@ body {
 /* 게임판 영역 */
 .game-board-area {
     display: grid;
-    grid-template-columns: 1fr 140px 1fr;
+    grid-template-columns: 1fr 100px 1fr;
     align-items: center;
-    gap: 20px;
+    gap: 10px;
 }
 
 /* 각 보드 섹션 */
@@ -258,18 +258,18 @@ body {
 .board {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
+    gap: 6px;
 }
 
 .board-column {
     background: rgba(0, 0, 0, 0.3);
     border: 1px solid rgba(255, 255, 255, 0.05);
     border-radius: 12px;
-    padding: 8px;
+    padding: 6px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    min-height: 165px;
+    gap: 6px;
+    min-height: 110px;
     position: relative;
     cursor: not-allowed;
     transition: var(--transition-smooth);
@@ -665,21 +665,50 @@ body {
     animation: shake 0.4s ease-in-out;
 }
 
-/* 반응형 모바일 전용 주사위 격자 크기 조절 및 가로/세로 대응 */
+/* 반응형 모바일 전용 주사위 격자 크기 조절 및 가로 고정 대응 */
 @media (max-width: 768px) {
     .game-container {
-        max-width: 520px;
+        padding: 12px;
+        gap: 12px;
     }
     
     .game-board-area {
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
+        grid-template-columns: 1fr 75px 1fr; /* 중앙 주사위를 더 콤팩트하게 */
+        gap: 6px;
     }
-}
 
-@media (max-width: 480px) {
+    .board-column {
+        padding: 4px;
+        gap: 4px;
+        min-height: 80px;
+        border-radius: 8px;
+    }
+
     .cell {
-        font-size: 1.4rem;
+        font-size: 1.2rem;
+        border-radius: 6px;
+    }
+
+    .column-score {
+        font-size: 0.8rem;
+    }
+
+    .dice-wrapper {
+        width: 45px;
+        height: 45px;
+    }
+
+    .dice-face {
+        width: 45px;
+        height: 45px;
+    }
+
+    .dice-face.face-active {
+        font-size: 1.6rem;
+    }
+
+    .roll-btn {
+        padding: 8px 12px;
+        font-size: 0.85rem;
     }
 }
