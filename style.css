@@ -1,0 +1,671 @@
+/* style.css */
+/* 파푸니카의 눈부신 에메랄드 바다와 럭셔리한 휴양지 야자수, 축제 밤하늘을 조화롭게 섞은 현대적 다크 글래스모피즘 테마입니다. */
+
+:root {
+    --bg-gradient: linear-gradient(135deg, #0d1b2a 0%, #1b263b 50%, #0f1c30 100%);
+    --panel-bg: rgba(255, 255, 255, 0.05);
+    --panel-border: rgba(255, 255, 255, 0.1);
+    --text-primary: #f8f9fa;
+    --text-muted: #a0aec0;
+    
+    /* 로스트아크 테마 전용 색상 */
+    --puka-emerald: #10b981;     /* 활력 있고 선명한 에메랄드 */
+    --puka-gold: #f59e0b;        /* 고급스러운 마하라카 골드 */
+    --puka-pink: #ec4899;        /* 축제 분위기의 네온 선셋 핑크 */
+    --puka-blue: #3b82f6;        /* 파푸니카 파란 바다색 */
+    
+    --shadow-premium: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    --border-radius: 16px;
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Outfit', 'Noto Sans KR', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background: var(--bg-gradient);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--text-primary);
+    overflow-x: hidden;
+    padding: 20px 10px;
+}
+
+/* 전체 컨테이너 */
+.game-container {
+    width: 100%;
+    max-width: 520px;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--panel-border);
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: var(--shadow-premium);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* 헤더 영역 */
+.game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 12px;
+}
+
+.header-left .sub-title {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--puka-gold);
+    text-transform: uppercase;
+}
+
+.header-left h1 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    background: linear-gradient(to right, #ffffff, var(--puka-gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.header-right {
+    display: flex;
+    gap: 8px;
+}
+
+.icon-btn {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    color: var(--text-primary);
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition-smooth);
+}
+
+.icon-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: scale(1.05);
+    border-color: var(--puka-gold);
+    color: var(--puka-gold);
+}
+
+/* 모드 설정 패널 */
+.mode-settings-panel {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.2);
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.mode-tabs {
+    display: flex;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.03);
+    padding: 3px;
+    border-radius: 8px;
+}
+
+.mode-tab {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+
+.mode-tab.active {
+    background: var(--puka-gold);
+    color: #111;
+    box-shadow: 0 2px 10px rgba(245, 158, 11, 0.3);
+}
+
+.difficulty-select {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+}
+
+.difficulty-select select {
+    background: #1e293b;
+    color: var(--text-primary);
+    border: 1px solid var(--panel-border);
+    padding: 6px 10px;
+    border-radius: 6px;
+    outline: none;
+    font-size: 0.8rem;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+/* 실시간 연승 / 전적 전광판 */
+.leaderboard-status {
+    display: flex;
+    justify-content: space-around;
+    gap: 10px;
+}
+
+.stat-badge {
+    flex: 1;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 8px 6px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.stat-badge span {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+
+.streak-badge i { color: #f43f5e; }
+.streak-badge span { color: #f43f5e; text-shadow: 0 0 8px rgba(244, 63, 94, 0.4); }
+.record-badge i { color: var(--puka-gold); }
+.record-badge span { color: var(--puka-gold); }
+.win-rate-badge i { color: var(--puka-blue); }
+
+/* 게임판 영역 */
+.game-board-area {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* 각 보드 섹션 */
+.board-section {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 18px;
+    padding: 12px;
+    position: relative;
+    transition: var(--transition-smooth);
+}
+
+/* 턴 활성화 시 보드 하이라이트 */
+.board-section.active-turn {
+    border-color: rgba(245, 158, 11, 0.35);
+    box-shadow: 0 0 20px rgba(245, 158, 11, 0.15);
+    background: rgba(245, 158, 11, 0.02);
+}
+
+.player-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.player-info .avatar {
+    font-size: 1.1rem;
+    margin-right: 6px;
+}
+
+.victory-dots {
+    display: flex;
+    gap: 6px;
+}
+
+.victory-dots .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    transition: var(--transition-smooth);
+}
+
+.victory-dots .dot.won {
+    background: var(--puka-gold);
+    box-shadow: 0 0 8px var(--puka-gold);
+}
+
+/* 보드 그리드 (3개 열) */
+.board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.board-column {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 165px;
+    position: relative;
+    cursor: not-allowed;
+    transition: var(--transition-smooth);
+}
+
+/* 활성화된 열 (클릭/드롭 배치 가능) */
+.board-section.active-turn .board-column.active-column {
+    cursor: pointer;
+    border-color: rgba(16, 185, 129, 0.2);
+    background: rgba(16, 185, 129, 0.03);
+}
+
+.board-section.active-turn .board-column.active-column:hover {
+    border-color: var(--puka-emerald);
+    background: rgba(16, 185, 129, 0.08);
+    transform: translateY(-2px);
+}
+
+/* 상대방 보드는 거꾸로(아래에서 위로 채워지게) 표시 */
+.opponent-section .board-column {
+    flex-direction: column-reverse;
+}
+
+/* 개별 주사위 칸 (셀) */
+.cell {
+    aspect-ratio: 1;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px dashed rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: var(--text-primary);
+    transition: var(--transition-smooth);
+    position: relative;
+    overflow: hidden;
+}
+
+/* 주사위가 배치된 셀 */
+.cell.has-value {
+    border-style: solid;
+    border-color: var(--panel-border);
+    box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.1);
+    animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* 중복 시너지 숫자에 따른 테두리 색상 강조 */
+.cell.multiplier-2 {
+    border-color: var(--puka-blue);
+    box-shadow: 0 0 10px rgba(59, 130, 246, 0.2);
+}
+.cell.multiplier-3 {
+    border-color: var(--puka-pink);
+    box-shadow: 0 0 15px rgba(236, 72, 153, 0.3);
+}
+
+/* 열별 점수 표시 */
+.column-score {
+    text-align: center;
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--puka-gold);
+    margin-top: 4px;
+}
+
+/* 상대방 열 점수는 위에 표시되도록 배치 */
+.opponent-section .column-score {
+    margin-top: 0;
+    margin-bottom: 4px;
+}
+
+/* 중앙 주사위 롤러 영역 */
+.control-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+}
+
+.status-msg {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--puka-gold);
+    text-align: center;
+    min-height: 20px;
+    text-shadow: 0 0 10px rgba(245, 158, 11, 0.2);
+}
+
+/* 주사위 3D 큐브 애니메이션 스타일 */
+.dice-wrapper {
+    perspective: 600px;
+    width: 65px;
+    height: 65px;
+    margin: 10px 0;
+}
+
+.dice {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.5s ease;
+    cursor: default;
+}
+
+.dice-face {
+    position: absolute;
+    width: 65px;
+    height: 65px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    color: white;
+    font-weight: bold;
+    box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.1);
+    backface-visibility: hidden;
+}
+
+/* 로아풍 주사위의 화려한 그라데이션 */
+.dice-face.face-active {
+    background: linear-gradient(135deg, var(--puka-gold) 0%, #d97706 100%);
+    border-color: #fff;
+    color: #111;
+    font-size: 2.2rem;
+    box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+}
+
+/* 주사위 던지는 메인 버튼 */
+.roll-btn {
+    background: linear-gradient(135deg, var(--puka-emerald) 0%, #059669 100%);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    font-size: 1rem;
+    font-weight: 800;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    transition: var(--transition-smooth);
+    width: 80%;
+    justify-content: center;
+}
+
+.roll-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+    background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+}
+
+.roll-btn:disabled {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    color: var(--text-muted);
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* 푸터 및 종합 점수판 */
+.game-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding-top: 15px;
+}
+
+.score-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.total-score {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.total-score span {
+    font-size: 1.1rem;
+    color: var(--text-primary);
+    font-weight: 800;
+}
+
+.restart-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--panel-border);
+    color: var(--text-primary);
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: var(--transition-smooth);
+}
+
+.restart-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: var(--puka-gold);
+    color: var(--puka-gold);
+}
+
+/* 모달 및 팝업창 스타일 */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+}
+
+.modal-overlay.show {
+    display: flex;
+}
+
+.modal-content {
+    background: rgba(20, 30, 48, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 420px;
+    padding: 24px;
+    box-shadow: var(--shadow-premium);
+    animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h2 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--puka-gold);
+}
+
+.close-modal-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+.close-modal-btn:hover {
+    color: var(--text-primary);
+}
+
+.modal-body {
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: #cbd5e1;
+    max-height: 350px;
+    overflow-y: auto;
+    padding-right: 6px;
+}
+
+.modal-body h3 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-top: 12px;
+    margin-bottom: 4px;
+}
+
+.modal-body p {
+    margin-bottom: 8px;
+}
+
+.modal-body ul {
+    margin-left: 20px;
+    margin-bottom: 12px;
+}
+
+.modal-body li {
+    margin-bottom: 4px;
+}
+
+/* 폼 스타일 */
+.settings-desc {
+    margin-bottom: 15px;
+    color: var(--text-muted);
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.form-group label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.form-group input {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--panel-border);
+    color: var(--text-primary);
+    padding: 10px 12px;
+    border-radius: 8px;
+    outline: none;
+    font-size: 0.9rem;
+    transition: var(--transition-smooth);
+}
+
+.form-group input:focus {
+    border-color: var(--puka-gold);
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.2);
+}
+
+.modal-footer-btns {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+/* 버튼 테마 */
+.primary-btn {
+    background: linear-gradient(135deg, var(--puka-gold) 0%, #d97706 100%);
+    color: #111;
+    border: none;
+    padding: 10px 20px;
+    font-size: 0.9rem;
+    font-weight: 800;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+
+.primary-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+}
+
+.secondary-btn {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: var(--text-primary);
+    padding: 10px 20px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+
+.secondary-btn:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--text-muted);
+}
+
+/* 애니메이션 효과 정의 */
+@keyframes popIn {
+    0% { transform: scale(0.6); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+    20%, 40%, 60%, 80% { transform: translateX(4px); }
+}
+
+.shake-animation {
+    animation: shake 0.4s ease-in-out;
+}
+
+/* 반응형 모바일 전용 주사위 격자 크기 조절 */
+@media (max-width: 480px) {
+    .cell {
+        font-size: 1.4rem;
+    }
+}
